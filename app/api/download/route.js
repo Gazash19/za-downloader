@@ -15,8 +15,9 @@ export async function POST(request) {
     const res = await fetch(`https://www.tikwm.com/api/?url=${url}&hd=1`);
     const data = await res.json();
     
-    if (data.code === 0) {
+    if (data && data.code === 0 && data.data) {
       // Memastikan semua link terambil, termasuk link rahasia MP3 (music_info)
+      const isImagePost = Array.isArray(data.data.images) && data.data.images.length > 0;
       const hdUrl = data.data.hdplay || data.data.play;
       const sdUrl = data.data.play || data.data.wmplay || hdUrl;
       const audioUrl = data.data.music || (data.data.music_info ? data.data.music_info.play : null);
@@ -25,15 +26,29 @@ export async function POST(request) {
         success: true,
         data: {
           platform: "TikTok",
-          title: data.data.title || "Video TikTok",
-          thumbnail: data.data.cover,
+          type: isImagePost ? "images" : "video",
+          title: data.data.title || (isImagePost ? "Foto TikTok" : "Video TikTok"),
+          thumbnail: data.data.cover || (isImagePost ? data.data.images[0] : null),
           hd: hdUrl,
           sd: sdUrl,
-          audio: audioUrl
+          audio: audioUrl,
+          images: data.data.images || [],
+          author: {
+            nickname: data.data.author?.nickname || "Pengguna TikTok",
+            username: data.data.author?.unique_id || "",
+            avatar: data.data.author?.avatar || null
+          },
+          stats: {
+            likes: data.data.digg_count ?? 0,
+            comments: data.data.comment_count ?? 0,
+            shares: data.data.share_count ?? 0,
+            views: data.data.play_count ?? 0
+          }
         }
       });
     } else {
-      return NextResponse.json({ success: false, error: 'Gagal ekstrak! Pastikan link video bukan private.' }, { status: 400 });
+      const errorMsg = data && data.msg ? data.msg : 'Gagal ekstrak! Pastikan link video valid dan bukan akun private.';
+      return NextResponse.json({ success: false, error: errorMsg }, { status: 400 });
     }
 
   } catch (error) {
