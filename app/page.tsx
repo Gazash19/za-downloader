@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
-import React, { useState, FormEvent, useRef } from 'react';
+import React, { useState, useEffect, FormEvent, useRef } from 'react';
 import {
   Download,
   Link as LinkIcon,
@@ -20,7 +20,13 @@ import {
   Images,
   ExternalLink,
   Globe,
+  Smartphone,
 } from 'lucide-react';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 type PlatformId = 'tiktok' | 'ytmusic' | 'instagram' | 'facebook';
 
@@ -159,7 +165,33 @@ export default function App() {
   const [error, setError] = useState('');
 
   const [downloadingUrl, setDownloadingUrl] = useState<string>('');
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setInstallPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
 
   const activeIndex = PLATFORMS.findIndex((p) => p.id === activePlatform);
   const currentPlatform = PLATFORMS[activeIndex] ?? PLATFORMS[0];
@@ -406,6 +438,17 @@ export default function App() {
               </span>
             </h1>
           </button>
+
+          {installPrompt && (
+            <button
+              type="button"
+              onClick={handleInstallApp}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-sans font-semibold text-white bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#22c55e] hover:brightness-110 shadow-[0_0_16px_rgba(6,200,240,0.3)] transition-all active:scale-95 cursor-pointer"
+            >
+              <Smartphone size={14} />
+              <span>Install App</span>
+            </button>
+          )}
         </div>
       </header>
 
