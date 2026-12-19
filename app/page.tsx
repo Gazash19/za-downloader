@@ -261,14 +261,15 @@ export default function App() {
     setDownloadingUrl(finalUrl);
 
     const rawTitle = customName || result?.title || 'Unduhan';
-    const cleanTitle = rawTitle
-      .replace(/[^a-zA-Z0-9 \-]/g, '')
-      .trim()
-      .replace(/\s+/g, '_')
-      .substring(0, 40);
+    const cleanTitle =
+      rawTitle
+        .replace(/[^a-zA-Z0-9 \-]/g, '')
+        .trim()
+        .replace(/\s+/g, '_')
+        .substring(0, 40) || 'Unduhan';
 
     const extension = type === 'audio' ? 'mp3' : type === 'image' ? 'jpg' : 'mp4';
-    const fileName = `${cleanTitle}_TikTok_${quality}.${extension}`;
+    const fileName = `${cleanTitle}_${quality}.${extension}`;
 
     try {
       const response = await fetch(finalUrl);
@@ -685,8 +686,7 @@ export default function App() {
                                     handleDownloadFile(
                                       imgUrl,
                                       `Foto_${index + 1}`,
-                                      'image',
-                                      `${result.title}_Foto_${index + 1}`
+                                      'image'
                                     )
                                   }
                                   disabled={downloadingUrl === imgUrl}
