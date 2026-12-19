@@ -28,6 +28,16 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+interface AndroidDownloaderBridge {
+  downloadUrl: (url: string, fileName: string, mimeType: string) => void;
+}
+
+declare global {
+  interface Window {
+    AndroidDownloader?: AndroidDownloaderBridge;
+  }
+}
+
 type PlatformId = 'tiktok' | 'ytmusic' | 'instagram' | 'facebook';
 
 interface PlatformItem {
@@ -301,7 +311,23 @@ export default function App() {
         .substring(0, 40) || 'Unduhan';
 
     const extension = type === 'audio' ? 'mp3' : type === 'image' ? 'jpg' : 'mp4';
+    const mimeType =
+      type === 'audio'
+        ? 'audio/mpeg'
+        : type === 'image'
+          ? 'image/jpeg'
+          : 'video/mp4';
     const fileName = `${cleanTitle}_${quality}.${extension}`;
+
+    // Jika dibuka dari APK Android WebView, langsung pakai native DownloadManager
+    if (typeof window !== 'undefined' && window.AndroidDownloader) {
+      try {
+        window.AndroidDownloader.downloadUrl(finalUrl, fileName, mimeType);
+      } finally {
+        setDownloadingUrl('');
+      }
+      return;
+    }
 
     try {
       const response = await fetch(finalUrl);
