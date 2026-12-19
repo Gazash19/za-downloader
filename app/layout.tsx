@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Za_Downloader - Unduh Video & Audio TikTok Tanpa Watermark",
-  description: "Aplikasi pengunduh video dan audio TikTok kualitas HD tanpa watermark dengan cepat dan mudah.",
+  title: "Za_Downloader - Unduh TikTok, YouTube Music, Instagram & Facebook",
+  description: "Satu web untuk mengunduh video & audio TikTok tanpa watermark, musik YouTube MP3, serta konten Instagram dan Facebook.",
   icons: {
     icon: "/icon-square.png",
     apple: "/icon-square.png",
@@ -28,7 +28,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
